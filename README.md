@@ -32,4 +32,4 @@ SoundWave — учебное веб-приложение магазина муз
 4. Открыть сайт по адресу:
 
 ```text
-http://localhost/soundwave/
+http://localhost/soundwave/index.html
