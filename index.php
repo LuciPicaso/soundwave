@@ -22,8 +22,12 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
     </a>
 
     <form class="search" action="#" method="get">
-        <input type="text" id="searchInput" placeholder="Поиск товаров...">
-        <button type="submit" aria-label="Поиск">🔍</button>
+        <input type="text" id="searchInput" aria-label="Поиск товаров" placeholder="Поиск товаров...">
+        <button type="submit" aria-label="Поиск">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/>
+            </svg>
+        </button>
     </form>
 
     <nav class="nav">
@@ -41,37 +45,48 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
 <main>
     <h1 class="visually-hidden">SoundWave — магазин музыкальных инструментов</h1>
 
-    <div class="hero">
-        <button class="slider-btn slider-btn--left" type="button">&lt;</button>
-
-        <div class="hero-card hero-card--side">
-            <img src="assets/images/banner-keys.png" alt="Новая коллекция клавишных инструментов">
+    <section class="carousel" aria-label="Предложения магазина" aria-roledescription="Карусель">
+        <div class="slides">
+            <?php
+            $slides = [
+                ['hero-main','Музыкальные инструменты для каждого. Перейти в каталог','index.php#catalog'],
+                ['banner-keys','Новая коллекция клавишных','?category=2#catalog'],
+                ['banner-guitar','Электрогитары со скидкой до 20%','?category=1#catalog'],
+                ['promo-2','Хиты Ibanez со скидкой до 15%','?category=1#catalog'],
+            ];
+            foreach ($slides as $i => [$image,$text,$link]): ?>
+                <a class="slide" href="<?= $link ?>" <?= $i ? 'hidden' : '' ?>>
+                    <img width="1200" height="800" src="assets/webp/slide-<?= $image ?>.webp"
+                         alt="<?= escape($text) ?>" <?= $i ? '' : 'fetchpriority="high"' ?>>
+                </a>
+            <?php endforeach ?>
         </div>
-
-        <div class="hero-card hero-card--main">
-            <img src="assets/images/hero-main.png" alt="Музыкальные инструменты для каждого">
+        <div class="controls">
+            <button type="button" data-step="-1" aria-label="Предыдущий слайд">←</button>
+            <span class="counter">01 / 04</span>
+            <button type="button" data-step="1" aria-label="Следующий слайд">→</button>
+            <button type="button" class="pause" aria-label="Приостановить показ">Ⅱ</button>
         </div>
-
-        <div class="hero-card hero-card--side">
-            <img src="assets/images/banner-guitar.png" alt="Скидки на электрогитары">
-        </div>
-
-        <button class="slider-btn slider-btn--right" type="button">&gt;</button>
-    </div>
+    </section>
 
     <section class="section bestsellers" id="catalog">
         <h2 class="section-title">Каталог</h2>
         <?php if ($category): ?><p><a href="index.php#catalog">← Все товары</a></p><?php endif ?>
+        <p id="no-results" role="status" hidden>Товары не найдены. Измените запрос или выберите другую категорию.</p>
         <div class="product-strip">
         <?php foreach ($products as $product):
             $file = basename($product['image'] ?? '');
             $path = is_file(__DIR__.'/assets/product_images/'.$file) ? 'assets/product_images/' : 'assets/images/';
         ?>
             <article class="product-card">
-                <button class="favorite-btn" type="button" aria-label="В избранное">♡</button>
-                <?php if ($file && is_file(__DIR__.'/'.$path.$file)): ?>
-                    <img loading="lazy" src="<?= $path.rawurlencode($file) ?>" alt="<?= escape($product['name']) ?>">
-                <?php endif ?>
+                <div class="product-photo">
+                    <button class="favorite-btn" type="button" aria-label="В избранное">♡</button>
+                    <?php if ($file && is_file(__DIR__.'/'.$path.$file)): ?>
+                        <img loading="lazy" src="<?= $path === 'assets/images/' && is_file(__DIR__.'/assets/webp/'.pathinfo($file, PATHINFO_FILENAME).'.webp')
+                            ? 'assets/webp/'.rawurlencode(pathinfo($file, PATHINFO_FILENAME)).'.webp'
+                            : $path.rawurlencode($file) ?>" alt="<?= escape($product['name']) ?>">
+                    <?php endif ?>
+                </div>
                 <h3><?= escape($product['name']) ?></h3>
                 <strong><?= money($product['price']) ?></strong>
                 <?php if ($user): ?>
@@ -100,7 +115,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
             ?>
             <a class="category-card" href="?category=<?= $categoryId ?>#catalog">
                 <?php if (isset($images[$categoryId])): ?>
-                <img loading="lazy" src="assets/images/<?= $images[$categoryId] ?>.png" alt="">
+                <img loading="lazy" src="assets/webp/<?= $images[$categoryId] ?>.webp" alt="">
                 <?php endif ?>
                 <h3><?= escape($row['name']) ?></h3>
             </a>
@@ -112,28 +127,16 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
         <h2 class="section-title">Акции</h2>
 
         <div class="promo-grid">
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-1.png" alt="Скидка на чехлы для гитар">
+            <a class="promo-card" href="index.php#catalog">
+                <img loading="lazy" src="assets/webp/promo-1.webp" alt="Скидка на чехлы для гитар">
             </a>
 
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-2.png" alt="Скидки на хиты">
+            <a class="promo-card" href="index.php#catalog">
+                <img loading="lazy" src="assets/webp/promo-2.webp" alt="Скидки на хиты">
             </a>
 
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-3.png" alt="Летняя распродажа">
-            </a>
-
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-2.png" alt="Скидки на музыкальные инструменты">
-            </a>
-
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-3.png" alt="Большая распродажа">
-            </a>
-
-            <a class="promo-card" href="#">
-                <img src="assets/images/promo-1.png" alt="Скидка на аксессуары">
+            <a class="promo-card" href="index.php#catalog">
+                <img loading="lazy" src="assets/webp/promo-3.webp" alt="Летняя распродажа">
             </a>
         </div>
     </section>
@@ -143,7 +146,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
 
         <div class="news-grid">
             <article class="news-card">
-                <img src="assets/images/news-1.png" alt="Музыкальный онлайн-курс">
+                <img loading="lazy" src="assets/webp/news-1.webp" alt="Музыкальный онлайн-курс">
                 <div class="news-card__body">
                     <h3>Новый онлайн-курс «Пишем песни при помощи нейросетей»</h3>
                     <time datetime="2025-03-06">06.03.2025</time>
@@ -151,7 +154,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
             </article>
 
             <article class="news-card">
-                <img src="assets/images/news-2.png" alt="Музыкальные контроллеры">
+                <img loading="lazy" src="assets/webp/news-2.webp" alt="Музыкальные контроллеры">
                 <div class="news-card__body">
                     <h3>Контроллеры AKAI, KORG, Novation, Nektar и M-Audio</h3>
                     <time datetime="2025-03-04">04.03.2025</time>
@@ -159,7 +162,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
             </article>
 
             <article class="news-card">
-                <img src="assets/images/news-3.png" alt="Новые электрогитары">
+                <img loading="lazy" src="assets/webp/news-3.webp" alt="Новые электрогитары">
                 <div class="news-card__body">
                     <h3>Новые электрогитары ROCKDALE — более 20 новинок</h3>
                     <time datetime="2025-03-01">01.03.2025</time>

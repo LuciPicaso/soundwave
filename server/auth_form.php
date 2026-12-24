@@ -27,7 +27,7 @@ unset($_SESSION['old'], $_SESSION['errors'], $_SESSION['notice']);
     <form class="feedback-form" method="post" action="<?= $register ? 'server/register_user.php' : 'login.php' ?>">
         <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <label>Логин
-            <input name="login" autocomplete="username" required maxlength="32" value="<?= escape($old['login'] ?? '') ?>">
+            <input name="login" autocomplete="username" required minlength="3" pattern="[A-Za-z0-9_.\-]{3,32}" maxlength="32" value="<?= escape($old['login'] ?? '') ?>">
         </label>
         <?php if ($register): ?>
             <small>3–32 символа. Латинские буквы, цифры, точка, дефис или подчёркивание.</small>

@@ -11,6 +11,7 @@ $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Добавление товара — SoundWave</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -35,13 +36,13 @@ $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
         <div class="contact-info">
             <form class="feedback-form" action="server/upload_product.php" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
-                <input type="text" name="name" placeholder="Название товара" required>
+                <input type="text" name="name" aria-label="Название товара" placeholder="Название товара" required>
 
-                <textarea name="description" placeholder="Описание товара" required></textarea>
+                <textarea name="description" aria-label="Описание товара" placeholder="Описание товара" required></textarea>
 
-                <input type="number" name="price" placeholder="Цена товара" step="0.01" required>
+                <input type="number" name="price" aria-label="Цена товара" placeholder="Цена товара" step="0.01" required>
 
-                <select name="category_id" required>
+                <select aria-label="Категория" name="category_id" required>
                     <option value="">Выберите категорию</option>
                     <?php foreach ($categories as $category): ?>
                         <option value="<?= $category['id_category']; ?>">
@@ -50,7 +51,7 @@ $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
                     <?php endforeach; ?>
                 </select>
 
-                <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+                <input type="file" aria-label="Фото товара" name="image" accept=".jpg,.jpeg,.png,.webp" required>
 
                 <button type="submit">Добавить товар</button>
             </form>

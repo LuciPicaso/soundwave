@@ -8,12 +8,21 @@ if ($adminView) {
 }
 $where = $adminView ? '' : ' WHERE o.id_users=?';
 $params = $adminView ? [] : [$user['id_users']];
-if ($adminView && isset($_GET['status']) && is_string($_GET['status']) && isset(STATUSES[$_GET['status']])) {
-    $where = ' WHERE o.order_status=?';
-    $params[] = $_GET['status'];
+$limit = '';
+if ($adminView) {
+    if ($filter !== '') {
+        $where = ' WHERE o.order_status=?';
+        $params[] = $filter;
+    }
+    $perPage = 4;
+    $total = (int)queryShop('SELECT COUNT(*) FROM orders o'.$where, $params)->fetchColumn();
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page = min($pages, $page);
+    $offset = ($page - 1) * $perPage;
+    $limit = " LIMIT $perPage OFFSET $offset";
 }
 $orders = queryShop('SELECT o.*, u.login FROM orders o JOIN users u USING(id_users)'
-    .$where.' ORDER BY o.id_order DESC', $params);
+    .$where.' ORDER BY o.id_order DESC'.$limit, $params);
 showMessage();
 if (!$orders->rowCount()) {
     echo '<p>Заказов пока нет.</p>';

@@ -13,11 +13,6 @@
         <span>Sound</span>Wave
     </a>
 
-    <form class="search" action="#" method="get">
-        <input type="text" placeholder="Поиск товаров...">
-        <button type="submit" aria-label="Поиск">🔍</button>
-    </form>
-
     <nav class="nav">
         <a class="nav__link" href="index.php">Главная</a>
         <a class="nav__link" href="index.php#catalog">Каталог</a>
@@ -27,10 +22,7 @@
         <a class="nav__link" href="account.php">Кабинет</a>
     </nav>
 
-    <div class="header-actions">
-        <button class="round-btn" type="button">🛒</button>
-        <button class="round-btn" type="button">👤</button>
-    </div>
+    <a class="nav__link" href="cart.php">Корзина</a>
 </header>
 
 <main>
@@ -54,9 +46,9 @@
                 <p><strong>График работы:</strong> Пн–Вс: 10:00–22:00</p>
 
                 <form class="feedback-form" id="feedbackForm" action="server/save_feedback.php" method="post">
-                    <input type="text" name="name" placeholder="Ваше имя" required>
-                    <input type="tel" name="phone" placeholder="Номер телефона" required>
-                    <textarea name="message" placeholder="Сообщение" required></textarea>
+                    <input type="text" name="name" aria-label="Ваше имя" placeholder="Ваше имя" required>
+                    <input type="tel" name="phone" aria-label="Номер телефона" placeholder="Номер телефона" required>
+                    <textarea name="message" aria-label="Сообщение" placeholder="Сообщение" required></textarea>
                     <button type="submit">Отправить</button>
                 </form>
             </div>

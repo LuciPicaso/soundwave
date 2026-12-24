@@ -80,3 +80,7 @@ WHERE login = 'demo_manager';
 | cart.php | action=checkout, delivery=pickup или courier, payment=cash или card, address для курьера |
 | admin_orders.php | order, status=new, processing, completed или cancelled |
 | server/upload_product.php | name, description, price, category_id, image в multipart/form-data |
+
+## Интерфейс
+
+[UI-гайд, размеры графики и проверки модуля 2](docs/M2.md)

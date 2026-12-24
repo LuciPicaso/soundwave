@@ -17,3 +17,39 @@
 .header .search { flex: 1 1 200px; }
 .header .nav__link { padding: 12px; }
 @media(max-width:600px) { .auth.shop { display: block; } .shop-box { padding: 14px; } }
+
+.filters, .pages { display: flex; gap: 6px; flex-wrap: wrap; margin: 18px 0; align-items: center; }
+.shop nav.filters a, .shop nav.pages a {
+    padding: 6px 12px;
+    background: #edf2f4;
+    border-radius: 22px;
+    text-decoration: none;
+    color: #242937;
+    transition: background .2s;
+}
+.shop nav a[aria-current="page"], .shop nav.filters a:hover, .shop nav.pages a:hover {
+    color: white;
+    background: #b80526;
+}
+.toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    max-width: min(420px, 92vw);
+    padding: 16px;
+    color: white;
+    background: #202531;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px #0003;
+    z-index: 20;
+    animation: appear .22s ease-out;
+}
+.toast button { border: 0; background: transparent; color: white; cursor: pointer; font-size: 20px; margin-left: 8px; }
+
+.product-photo { position: relative; width: min(100%, 210px); margin: 0 auto; }
+.product-photo .favorite-btn { top: -8px; right: -9px; display: grid; place-items: center; padding: 0; }
+.product-card h3 { font-size: 21px; min-height: 2.4em; display: grid; align-items: center; }
+.header .search button { display: grid; place-items: center; }
+@media (min-width: 1000px) {
+    .product-strip { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
