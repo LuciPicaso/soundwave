@@ -24,26 +24,4 @@ class Server
             'message' => $message
         ]);
     }
-    public function addProduct(
-        int $categoryId,
-        string $name,
-        string $description,
-        float $price,
-        string $image
-    ): bool {
-        $query = "
-            INSERT INTO products (id_category, name, description, price, image)
-            VALUES (:categoryId, :name, :description, :price, :image)
-        ";
-
-        $statement = $this->pdo->prepare($query);
-
-        return $statement->execute([
-            'categoryId' => $categoryId,
-            'name' => $name,
-            'description' => $description,
-            'price' => $price,
-            'image' => $image
-        ]);
-    }
 }

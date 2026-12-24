@@ -45,7 +45,7 @@ function showMessage(): void
 function basket(bool $lock = false): array
 {
     global $uid;
-    return queryShop('SELECT c.id_product, c.count, p.name, p.price, p.price*c.count AS subtotal
+    return queryShop('SELECT c.id_product, c.count, p.name, p.archived_at, p.price, p.price*c.count AS subtotal
         FROM shopping_cart c JOIN products p USING(id_product)
         WHERE c.id_users=? ORDER BY c.id_product'.($lock ? ' FOR UPDATE' : ''), [$uid])->fetchAll(PDO::FETCH_ASSOC);
 }

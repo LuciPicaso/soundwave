@@ -22,14 +22,24 @@ if ($adminView) {
     $limit = " LIMIT $perPage OFFSET $offset";
 }
 $orders = queryShop('SELECT o.*, u.login FROM orders o JOIN users u USING(id_users)'
-    .$where.' ORDER BY o.id_order DESC'.$limit, $params);
+    .$where.' ORDER BY o.id_order DESC'.$limit, $params)->fetchAll(PDO::FETCH_ASSOC);
+$itemsByOrder = [];
+if ($orders) {
+    $ids = array_column($orders, 'id_order');
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $items = queryShop("SELECT id_order, product_name, quantity, unit_price, quantity*unit_price AS subtotal
+        FROM order_items WHERE id_order IN ($placeholders) ORDER BY id_order, id_product", $ids);
+    foreach ($items as $item) {
+        $itemsByOrder[$item['id_order']][] = $item;
+    }
+}
 showMessage();
-if (!$orders->rowCount()) {
+if (!$orders) {
     echo '<p>Заказов пока нет.</p>';
 }
 foreach ($orders as $order):
     $id = $order['id_order'];
-    $lines = queryShop('SELECT *, quantity*unit_price AS subtotal FROM order_items WHERE id_order=?', [$id])->fetchAll();
+    $lines = $itemsByOrder[$id] ?? [];
 ?>
 <article class="shop-box">
     <h3>Заказ №<?= $id ?> · <?= STATUSES[$order['order_status']] ?></h3>

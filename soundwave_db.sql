@@ -56,9 +56,12 @@ CREATE TABLE `products` (
   `price` decimal(10,2) NOT NULL,
   `image` varchar(255) DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
+  `archived_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id_product`),
   KEY `id_category` (`id_category`),
-  CONSTRAINT `products_ibfk_1` FOREIGN KEY (`id_category`) REFERENCES `categories` (`id_category`)
+  KEY `idx_catalog` (`archived_at`,`id_category`,`id_product`),
+  CONSTRAINT `products_ibfk_1` FOREIGN KEY (`id_category`) REFERENCES `categories` (`id_category`),
+  CONSTRAINT `chk_product_price` CHECK (`price` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `feedback` (

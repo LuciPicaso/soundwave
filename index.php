@@ -2,7 +2,7 @@
 require __DIR__.'/server/shop.php';
 $count = $user ? array_sum(array_column(basket(), 'count')) : 0;
 $category = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);
-$products = queryShop('SELECT id_product, name, image, price FROM products WHERE price>0'
+$products = queryShop('SELECT id_product, name, image, price, description FROM products WHERE archived_at IS NULL AND price>0'
     .($category ? ' AND id_category=?' : '').' ORDER BY id_product', $category ? [$category] : []);
 ?>
 <!DOCTYPE html>
@@ -35,7 +35,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
         <a class="nav__link" href="index.php#catalog">Каталог</a>
         <a class="nav__link" href="#promotions">Акции</a>
         <a class="nav__link" href="#news">Новости</a>
-        <a class="nav__link" href="contact.html">Контакты</a>
+        <a class="nav__link" href="contact.php">Контакты</a>
         <a class="nav__link" href="account.php">Кабинет</a>
     </nav>
 
@@ -57,7 +57,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
             foreach ($slides as $i => [$image,$text,$link]): ?>
                 <a class="slide" href="<?= $link ?>" <?= $i ? 'hidden' : '' ?>>
                     <img width="1200" height="800" src="assets/webp/slide-<?= $image ?>.webp"
-                         alt="<?= escape($text) ?>" <?= $i ? '' : 'fetchpriority="high"' ?>>
+                         alt="<?= escape($text) ?>" <?= $i ? 'fetchpriority="low"' : 'fetchpriority="high"' ?>>
                 </a>
             <?php endforeach ?>
         </div>
@@ -88,6 +88,9 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
                     <?php endif ?>
                 </div>
                 <h3><?= escape($product['name']) ?></h3>
+                <?php if (trim($product['description'] ?? '') !== ''): ?>
+                    <details><summary>Описание</summary><p><?= escape($product['description']) ?></p></details>
+                <?php endif ?>
                 <strong><?= money($product['price']) ?></strong>
                 <?php if ($user): ?>
                     <form method="post" action="cart.php">
@@ -109,7 +112,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
             <?php
             $images = [1=>'category-guitar', 2=>'category-piano', 3=>'category-drums', 6=>'product-sticks'];
             $categories = queryShop('SELECT DISTINCT c.id_category, c.name FROM categories c
-                JOIN products p USING(id_category) WHERE p.price > 0 ORDER BY c.id_category');
+                JOIN products p USING(id_category) WHERE p.archived_at IS NULL AND p.price > 0 ORDER BY c.id_category');
             foreach ($categories as $row):
                 $categoryId = (int)$row['id_category'];
             ?>
@@ -182,7 +185,7 @@ $products = queryShop('SELECT id_product, name, image, price FROM products WHERE
         <a href="index.php#catalog">Каталог</a>
         <a href="#promotions">Акции</a>
         <a href="#news">Новости</a>
-        <a href="contact.html">Контакты</a>
+        <a href="contact.php">Контакты</a>
     </nav>
 
     <p>© 2026 SoundWave. Магазин музыкальных инструментов.</p>

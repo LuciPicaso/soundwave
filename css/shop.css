@@ -53,3 +53,23 @@
 @media (min-width: 1000px) {
     .product-strip { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+.editor input, .editor select, .editor textarea {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #687383;
+    border-radius: 12px;
+    font: inherit;
+    background: white;
+}
+.shop summary, .product-card summary { cursor: pointer; font-weight: 600; }
+.product-card details { overflow-wrap: anywhere; }
+.shop-box h2 { font-size: 21px; }
+.shop-box button, .buy { transition: background .2s, transform .2s; }
+.shop-box button:active, .buy:active { transform: scale(.97); }
+.shop-box button:disabled { background: #505965; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+    .shop-box button:active, .buy:active, .product-card:hover, .category-card:hover, .promo-card:hover { transform: none; }
+}

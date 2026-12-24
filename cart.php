@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new DomainException('Укажите адрес доставки до 255 символов.');
             }
             $items = basket(true);
+            if (array_filter($items, fn($item) => $item['archived_at'] !== null)) {
+                throw new DomainException('Удалите недоступные товары перед оформлением.');
+            }
             if (!$items) {
                 throw new DomainException('Корзина пуста.');
             }
@@ -37,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($action === 'add') {
             $added = queryShop('INSERT INTO shopping_cart (id_users,id_product,count)
-                SELECT ?,id_product,1 FROM products WHERE id_product=? AND price>0
+                SELECT ?,id_product,1 FROM products WHERE id_product=? AND archived_at IS NULL AND price>0
                 ON DUPLICATE KEY UPDATE count=LEAST(count+1,99)', [$uid,$id]);
             if (!$added->rowCount()) {
                 throw new DomainException('Товар недоступен или достигнут лимит в 99 штук.');
@@ -66,6 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $items = basket();
+$available = array_filter($items, fn($item) => $item['archived_at'] === null);
+$blocked = count($items) !== count($available);
 ?>
 <!doctype html>
 <html lang="ru"><head>
@@ -84,13 +89,17 @@ $items = basket();
     <?php tokenInput(); ?>
     <input type="hidden" name="product" value="<?= $item['id_product'] ?>">
     <strong><?= escape($item['name']) ?></strong>
+    <?php if ($item['archived_at']): ?>
+        <p>Товар снят с продажи. Удалите его, чтобы оформить заказ.</p>
+    <?php else: ?>
     <p><?= money($item['price']) ?> за шт. · Сумма <?= money($item['subtotal']) ?></p>
     <label>Количество <input type="number" name="quantity" required min="1" max="99" value="<?= $item['count'] ?>"></label>
     <button name="action" value="update">Обновить</button>
+    <?php endif ?>
     <button name="action" value="remove" formnovalidate>Удалить</button>
 </form>
 <?php endforeach ?>
-<h2>Итого <?= money(array_sum(array_column($items,'subtotal'))) ?></h2>
+<h2>Итого <?= money(array_sum(array_column($available,'subtotal'))) ?></h2>
 <form method="post" class="shop-box">
     <?php tokenInput(); ?>
     <label>Получение
@@ -100,7 +109,7 @@ $items = basket();
     <label>Оплата
         <select name="payment"><?php foreach (PAYMENT as $k=>$label): ?><option value="<?= $k ?>"><?= $label ?></option><?php endforeach ?></select>
     </label>
-    <button name="action" value="checkout">Оформить заказ</button>
+    <button name="action" value="checkout" <?= $blocked ? 'disabled' : '' ?>>Оформить заказ</button>
 </form>
 <?php endif ?>
 </main>

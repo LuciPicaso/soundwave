@@ -1,30 +1,22 @@
 <?php
-
-require_once 'db.php';
-require_once 'Server.php';
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../contact.html');
-    exit;
+require __DIR__.'/shop.php';
+require_once __DIR__.'/Server.php';
+checkToken();
+$name = trim(field('name'));
+$phone = trim(field('phone'));
+$message = trim(field('message'));
+$target = '../contact.php#feedbackForm';
+if (mb_strlen($name) < 2 || mb_strlen($name) > 100 ||
+    mb_strlen($message) < 5 || mb_strlen($message) > 4000) {
+    redirectShop($target, 'Проверьте имя и текст сообщения.');
 }
-
-$name = trim($_POST['name'] ?? '');
-$phone = trim($_POST['phone'] ?? '');
-$message = trim($_POST['message'] ?? '');
-
-if ($name === '' || $phone === '' || $message === '') {
-    die('Ошибка: заполните все поля формы.');
+if (mb_strlen($phone) > 30 || !preg_match('/^[+]?[0-9]{10,15}$/D', preg_replace('/[ ()-]/', '', $phone))) {
+    redirectShop($target, 'Укажите телефон с 10–15 цифрами.');
 }
-
-if (mb_strlen($name) < 2) {
-    die('Ошибка: имя должно содержать не менее 2 символов.');
+try {
+    (new Server($pdo))->saveFeedback($name, $phone, $message);
+    redirectShop($target, 'Спасибо! Сообщение сохранено.');
+} catch (PDOException $error) {
+    error_log('Feedback: '.$error->getCode());
+    redirectShop($target, 'Не удалось сохранить сообщение. Попробуйте позже.');
 }
-
-if (mb_strlen($message) < 5) {
-    die('Ошибка: сообщение должно содержать не менее 5 символов.');
-}
-
-$server = new Server($pdo);
-$server->saveFeedback($name, $phone, $message);
-
-echo 'Сообщение успешно отправлено.';

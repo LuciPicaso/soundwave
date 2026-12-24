@@ -52,6 +52,7 @@ erDiagram
         decimal price
         varchar image
         datetime created_at
+        datetime archived_at
     }
     feedback {
         int id_feedback PK
@@ -146,6 +147,7 @@ PK — первичный ключ, FK — внешний, UK — уникаль
 | price | decimal(10,2) | нет | — |
 | image | varchar(255) | да | — |
 | created_at | datetime | да | — |
+| archived_at | datetime | да | — |
 
 ## feedback
 
