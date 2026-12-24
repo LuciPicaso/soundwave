@@ -1,5 +1,7 @@
 <?php
-require_once 'server/db.php';
+require_once __DIR__ . '/server/auth.php';
+require_once __DIR__ . '/server/db.php';
+requireAdmin($pdo);
 
 $categoriesQuery = $pdo->query("SELECT id_category, name FROM categories");
 $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
@@ -20,6 +22,7 @@ $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
     </a>
 
     <nav class="nav">
+        <a class="nav__link" href="account.php">Кабинет</a>
         <a class="nav__link" href="index.html">Главная</a>
         <a class="nav__link nav__link--active" href="admin_products.php">Добавить товар</a>
     </nav>
@@ -31,6 +34,7 @@ $categories = $categoriesQuery->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="contact-info">
             <form class="feedback-form" action="server/upload_product.php" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
                 <input type="text" name="name" placeholder="Название товара" required>
 
                 <textarea name="description" placeholder="Описание товара" required></textarea>

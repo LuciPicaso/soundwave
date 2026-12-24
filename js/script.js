@@ -1,10 +1,7 @@
 'use strict';
 
 const favoriteButtons = document.querySelectorAll('.favorite-btn');
-const cartButton = document.getElementById('cartButton');
 const searchInput = document.getElementById('searchInput');
-
-let cartCounter = 0;
 
 favoriteButtons.forEach((button) => {
     button.addEventListener('click', (event) => {
@@ -16,17 +13,11 @@ favoriteButtons.forEach((button) => {
     });
 });
 
-document.querySelectorAll('.product-card, .category-card').forEach((card) => {
-    card.addEventListener('click', () => {
-        cartCounter += 1;
-
-        if (cartButton) {
-            cartButton.textContent = `🛒 ${cartCounter}`;
-        }
-    });
-});
-
 if (searchInput) {
+    searchInput.form?.addEventListener('submit', event => {
+        event.preventDefault();
+        document.getElementById('catalog')?.scrollIntoView();
+    });
     searchInput.addEventListener('input', () => {
         const value = searchInput.value.trim().toLowerCase();
         const cards = document.querySelectorAll('.product-card, .category-card');

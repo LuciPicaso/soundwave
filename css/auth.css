@@ -1,0 +1,17 @@
+.auth {
+    width: min(460px, 92%);
+    margin: 4vh auto;
+    padding: clamp(18px, 5vw, 36px);
+    display: grid;
+    gap: 18px;
+    background: #fff;
+    color: #1a1a1a;
+    border-radius: 20px;
+    box-shadow: 0 12px 48px #17192318;
+}
+.auth .logo { color: #1a1a1a; }
+.auth a:not(.logo) { color: #ad0525; text-decoration: underline; }
+.auth [role="alert"] { color: #9e1124; }
+.auth label { display: grid; gap: 6px; }
+.auth .feedback-form, .auth input { width: 100%; min-width: 0; }
+.auth :focus-visible { outline: 3px solid #13569c; outline-offset: 3px; }

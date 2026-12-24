@@ -1,6 +1,8 @@
 <?php
 
-require_once 'db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/db.php';
+requireAdmin($pdo);
 require_once 'Server.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -8,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+checkToken();
 $name = trim($_POST['name'] ?? '');
 $description = trim($_POST['description'] ?? '');
 $price = (float)($_POST['price'] ?? 0);
